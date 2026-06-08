@@ -1,0 +1,211 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cyber Terminal</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:black;
+    color:#00ff00;
+    font-family:Consolas, monospace;
+    overflow:hidden;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:0;
+}
+
+#terminal{
+    position:relative;
+    z-index:1;
+    padding:20px;
+    white-space:pre-wrap;
+    height:100vh;
+    text-shadow:0 0 8px #00ff00;
+}
+
+.progress-container{
+    width:100%;
+    border:1px solid #00ff00;
+    margin-top:10px;
+    height:20px;
+}
+
+.progress-bar{
+    width:0%;
+    height:100%;
+    background:#00ff00;
+    box-shadow:0 0 15px #00ff00;
+}
+
+#percent{
+    margin-top:5px;
+}
+
+.cursor{
+    animation:blink 0.8s infinite;
+}
+
+@keyframes blink{
+    50%{
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="terminal"></div>
+
+<script>
+
+/* MATRIX RAIN */
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const chars =
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@$#%&";
+
+const letters = chars.split("");
+
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+
+for(let i=0;i<columns;i++){
+    drops[i]=1;
+}
+
+function drawMatrix(){
+
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#00ff00";
+    ctx.font=fontSize+"px monospace";
+
+    for(let i=0;i<drops.length;i++){
+
+        const text =
+        letters[Math.floor(
+            Math.random()*letters.length
+        )];
+
+        ctx.fillText(
+            text,
+            i*fontSize,
+            drops[i]*fontSize
+        );
+
+        if(
+            drops[i]*fontSize >
+            canvas.height &&
+            Math.random() > 0.975
+        ){
+            drops[i]=0;
+        }
+
+        drops[i]++;
+    }
+}
+
+setInterval(drawMatrix,33);
+
+/* TERMINAL */
+
+const terminal =
+document.getElementById("terminal");
+
+const lines = [
+"> INITIALIZING...",
+"> LOADING MODULES...",
+"> CHECKING SYSTEM...",
+"> VERIFYING ACCESS...",
+"> PROCESSING DATA...",
+"> FINALIZING..."
+];
+
+function sleep(ms){
+    return new Promise(
+        r=>setTimeout(r,ms)
+    );
+}
+
+async function typeLine(text){
+
+    for(let i=0;i<text.length;i++){
+
+        terminal.innerHTML += text[i];
+
+        await sleep(12);
+    }
+
+    terminal.innerHTML += "\n";
+}
+
+async function runSimulation(){
+
+    for(const line of lines){
+
+        await typeLine(line);
+
+        await sleep(200);
+    }
+
+    terminal.innerHTML += `
+    <div class="progress-container">
+        <div class="progress-bar" id="bar"></div>
+    </div>
+    <div id="percent">0%</div>
+    `;
+
+    const bar =
+    document.getElementById("bar");
+
+    const percent =
+    document.getElementById("percent");
+
+    for(let i=0;i<=100;i++){
+
+        bar.style.width =
+        i + "%";
+
+        percent.innerText =
+        i + "%";
+
+        await sleep(25);
+    }
+
+    terminal.innerHTML +=
+    "\n\n>>> LIMON HACKED YOUR DEVICE <<<\n";
+
+    terminal.innerHTML +=
+    "\n<span class='cursor'>█</span>";
+}
+
+runSimulation();
+
+</script>
+
+</body>
+</html>
+```
