@@ -1,9 +1,10 @@
 ```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Cyber Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Scan Simulation</title>
 
 <style>
 *{
@@ -13,102 +14,187 @@
 }
 
 body{
-    background:black;
-    color:#00ff00;
+    background:#000;
+    color:#00ff66;
     font-family:Consolas, monospace;
     overflow:hidden;
+    height:100vh;
 }
 
-canvas{
+#matrix{
     position:fixed;
     top:0;
     left:0;
     z-index:0;
 }
 
-#terminal{
+#container{
     position:relative;
     z-index:1;
     padding:20px;
-    white-space:pre-wrap;
     height:100vh;
-    text-shadow:0 0 8px #00ff00;
+    overflow-y:auto;
 }
 
-.progress-container{
-    width:100%;
-    border:1px solid #00ff00;
-    margin-top:10px;
-    height:20px;
+#title{
+    text-align:center;
+    font-size:24px;
+    margin-top:15px;
+    margin-bottom:20px;
+    text-shadow:0 0 10px #00ff66;
 }
 
-.progress-bar{
-    width:0%;
-    height:100%;
-    background:#00ff00;
-    box-shadow:0 0 15px #00ff00;
+#circle{
+    width:180px;
+    height:180px;
+    border:4px solid #00ff66;
+    border-radius:50%;
+    margin:20px auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:40px;
+    box-shadow:0 0 25px #00ff66;
 }
 
-#percent{
-    margin-top:5px;
+#terminal{
+    margin-top:20px;
+    white-space:pre-wrap;
+    line-height:1.5;
+    font-size:15px;
 }
 
-.cursor{
-    animation:blink 0.8s infinite;
+.final{
+    text-align:center;
+    font-size:26px;
+    margin-top:25px;
+    color:#00ff66;
+    text-shadow:0 0 15px #00ff66;
+    animation:flash 1s infinite;
 }
 
-@keyframes blink{
+@keyframes flash{
     50%{
-        opacity:0;
+        opacity:.4;
     }
 }
 </style>
 </head>
-
 <body>
 
 <canvas id="matrix"></canvas>
 
-<div id="terminal"></div>
+<div id="container">
+
+    <div id="title">
+        ANDROID SECURITY SCAN
+    </div>
+
+    <div id="circle">
+        <span id="percent">0%</span>
+    </div>
+
+    <div id="terminal"></div>
+
+</div>
 
 <script>
 
-/* MATRIX RAIN */
+const terminal = document.getElementById("terminal");
+const percent = document.getElementById("percent");
+
+const messages = [
+"✓ Android device detected",
+"✓ Network interface located",
+"✓ Security modules loaded",
+"✓ Storage analysis running",
+"✓ Application inventory collected",
+"✓ System services mapped",
+"✓ Encryption status verified",
+"✓ Scan complete"
+];
+
+function sleep(ms){
+    return new Promise(r=>setTimeout(r,ms));
+}
+
+async function typeLine(text){
+
+    for(let i=0;i<text.length;i++){
+        terminal.innerHTML += text[i];
+        await sleep(12);
+    }
+
+    terminal.innerHTML += "\n";
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+async function run(){
+
+    if(navigator.vibrate){
+        navigator.vibrate(150);
+    }
+
+    for(let i=0;i<=100;i++){
+
+        percent.innerText = i + "%";
+
+        if(i % 12 === 0 && messages[i/12]){
+            await typeLine(messages[i/12]);
+        }
+
+        await sleep(35);
+    }
+
+    terminal.innerHTML += "\n";
+    terminal.innerHTML += "Simulation finished.\n";
+
+    const end = document.createElement("div");
+    end.className = "final";
+    end.innerHTML =
+        "LIMON HACKED YOUR DEVICE<br><br>";
+
+    document.getElementById("container").appendChild(end);
+
+    if(navigator.vibrate){
+        navigator.vibrate([200,100,200]);
+    }
+}
+
+run();
+
+/* Matrix background */
 
 const canvas = document.getElementById("matrix");
 const ctx = canvas.getContext("2d");
 
-canvas.width = innerWidth;
-canvas.height = innerHeight;
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
 
 const chars =
-"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@$#%&";
+"01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-const letters = chars.split("");
-
-const fontSize = 16;
+const fontSize = 14;
 const columns = canvas.width / fontSize;
 
 const drops = [];
 
 for(let i=0;i<columns;i++){
-    drops[i]=1;
+    drops[i] = 1;
 }
 
-function drawMatrix(){
+function draw(){
 
-    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
     ctx.fillRect(0,0,canvas.width,canvas.height);
 
-    ctx.fillStyle="#00ff00";
-    ctx.font=fontSize+"px monospace";
+    ctx.fillStyle = "#00ff66";
+    ctx.font = fontSize + "px monospace";
 
     for(let i=0;i<drops.length;i++){
 
         const text =
-        letters[Math.floor(
-            Math.random()*letters.length
-        )];
+            chars[Math.floor(Math.random()*chars.length)];
 
         ctx.fillText(
             text,
@@ -117,92 +203,17 @@ function drawMatrix(){
         );
 
         if(
-            drops[i]*fontSize >
-            canvas.height &&
+            drops[i]*fontSize > canvas.height &&
             Math.random() > 0.975
         ){
-            drops[i]=0;
+            drops[i] = 0;
         }
 
         drops[i]++;
     }
 }
 
-setInterval(drawMatrix,33);
-
-/* TERMINAL */
-
-const terminal =
-document.getElementById("terminal");
-
-const lines = [
-"> INITIALIZING...",
-"> LOADING MODULES...",
-"> CHECKING SYSTEM...",
-"> VERIFYING ACCESS...",
-"> PROCESSING DATA...",
-"> FINALIZING..."
-];
-
-function sleep(ms){
-    return new Promise(
-        r=>setTimeout(r,ms)
-    );
-}
-
-async function typeLine(text){
-
-    for(let i=0;i<text.length;i++){
-
-        terminal.innerHTML += text[i];
-
-        await sleep(12);
-    }
-
-    terminal.innerHTML += "\n";
-}
-
-async function runSimulation(){
-
-    for(const line of lines){
-
-        await typeLine(line);
-
-        await sleep(200);
-    }
-
-    terminal.innerHTML += `
-    <div class="progress-container">
-        <div class="progress-bar" id="bar"></div>
-    </div>
-    <div id="percent">0%</div>
-    `;
-
-    const bar =
-    document.getElementById("bar");
-
-    const percent =
-    document.getElementById("percent");
-
-    for(let i=0;i<=100;i++){
-
-        bar.style.width =
-        i + "%";
-
-        percent.innerText =
-        i + "%";
-
-        await sleep(25);
-    }
-
-    terminal.innerHTML +=
-    "\n\n>>> LIMON HACKED YOUR DEVICE <<<\n";
-
-    terminal.innerHTML +=
-    "\n<span class='cursor'>█</span>";
-}
-
-runSimulation();
+setInterval(draw,33);
 
 </script>
 
